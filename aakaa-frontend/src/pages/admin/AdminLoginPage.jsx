@@ -166,22 +166,9 @@ const AdminLoginPage = () => {
 
               {/* Password Field */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between px-1">
-                  <label className="block text-[10px] font-black text-aakaa-gold uppercase tracking-widest">
-                    Security Key
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setError('');
-                      setSuccessMsg('');
-                      setView('forgot');
-                    }}
-                    className="text-[10px] font-black uppercase tracking-widest text-aakaa-gold hover:text-aakaa-green transition-colors cursor-pointer"
-                  >
-                    Forgot Password?
-                  </button>
-                </div>
+                <label className="block text-[10px] font-black text-aakaa-gold uppercase tracking-widest ml-1">
+                  Security Key
+                </label>
                 <div className="relative group">
                   <ShieldCheck className="absolute left-5 top-1/2 -translate-y-1/2 text-aakaa-gold/40 group-focus-within:text-aakaa-green transition-colors" size={18} />
                   <input
@@ -201,6 +188,19 @@ const AdminLoginPage = () => {
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-aakaa-gold/60 hover:text-aakaa-green p-1.5 rounded-lg transition-colors cursor-pointer"
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+                <div className="flex justify-end pr-1 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError('');
+                      setSuccessMsg('');
+                      setView('forgot');
+                    }}
+                    className="text-[10px] font-black uppercase tracking-widest text-aakaa-gold hover:text-aakaa-green transition-colors cursor-pointer"
+                  >
+                    Forgot Password?
                   </button>
                 </div>
                 {error && (
