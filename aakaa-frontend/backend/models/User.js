@@ -16,6 +16,12 @@ const UserSchema = new mongoose.Schema({
     type: String,
     default: 'admin'
   },
+  resetOtp: {
+    type: String
+  },
+  resetOtpExpiry: {
+    type: Date
+  },
   createdAt: {
     type: Date,
     default: Date.now
