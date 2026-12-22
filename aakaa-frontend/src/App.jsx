@@ -40,6 +40,9 @@ function AppContent() {
           <Route path="/professional-care" element={<ProfessionalCare />} />
           <Route path="/yoga" element={<Yoga />} />
           <Route path="/academy" element={<Academy />} />
+          <Route path="/webinars" element={<Academy initialCategory="Webinar" />} />
+          <Route path="/workshops" element={<Academy initialCategory="Workshop" />} />
+          <Route path="/courses" element={<Academy initialCategory="Course" />} />
           
           {/* Legal & Compliance Routes */}
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
