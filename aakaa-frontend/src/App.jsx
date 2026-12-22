@@ -5,6 +5,10 @@ import BlogPost from "./pages/BlogPost";
 import Booking from "./pages/Booking";
 import Yoga from "./pages/Yoga";
 import Academy from "./pages/Academy";
+import Webinars from "./pages/Webinars";
+import Workshops from "./pages/Workshops";
+import Courses from "./pages/Courses";
+import Mentorship from "./pages/Mentorship";
 import AdminDashboard from "./pages/admin";
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
 import Navbar from "./components/layout/Navbar";
@@ -40,9 +44,10 @@ function AppContent() {
           <Route path="/professional-care" element={<ProfessionalCare />} />
           <Route path="/yoga" element={<Yoga />} />
           <Route path="/academy" element={<Academy />} />
-          <Route path="/webinars" element={<Academy initialCategory="Webinar" />} />
-          <Route path="/workshops" element={<Academy initialCategory="Workshop" />} />
-          <Route path="/courses" element={<Academy initialCategory="Course" />} />
+          <Route path="/webinars" element={<Webinars />} />
+          <Route path="/workshops" element={<Workshops />} />
+          <Route path="/courses" element={<Courses />} />
+          <Route path="/mentorship" element={<Mentorship />} />
           
           {/* Legal & Compliance Routes */}
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />

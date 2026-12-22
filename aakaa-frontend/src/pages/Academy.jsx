@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import {
   BookOpen,
   Users,
@@ -11,16 +12,11 @@ import {
   Sparkles,
   Calendar,
   Clock,
-  CheckCircle,
-  X,
-  MessageCircle,
-  User,
-  Mail,
-  Phone,
-  Award
+  CheckCircle
 } from "lucide-react";
 import Footer from "../components/Home/Footer";
 import AcademyInterestModal from "../components/Academy/AcademyInterestModal";
+import AcademyRegistrationModal from "../components/Academy/AcademyRegistrationModal";
 import { API_BASE_URL } from "../config";
 
 const CATEGORY_TABS = [
@@ -42,15 +38,6 @@ const Academy = ({ initialCategory = "All" }) => {
 
   // Live Program Registration Modal
   const [bookingProgram, setBookingProgram] = useState(null);
-  const [regForm, setRegForm] = useState({
-    userName: "",
-    userEmail: "",
-    userPhone: "",
-    role: "Psychology / Therapy Student"
-  });
-  const [regLoading, setRegLoading] = useState(false);
-  const [regError, setRegError] = useState("");
-  const [regSuccess, setRegSuccess] = useState(null);
 
   useEffect(() => {
     setActiveCategory(initialCategory || "All");
@@ -88,6 +75,7 @@ const Academy = ({ initialCategory = "All" }) => {
     {
       title: "Mentorship Program",
       category: "Mentorship",
+      path: "/mentorship",
       description:
         "A comprehensive mentorship designed to guide budding professionals and individuals seeking profound personal growth through structured, 1-on-1 expert support.",
       icon: Users,
@@ -98,6 +86,7 @@ const Academy = ({ initialCategory = "All" }) => {
     {
       title: "Self-Paced Courses",
       category: "Course",
+      path: "/courses",
       description:
         "Dive deep into mental wellness, somatic healing, and psychological frameworks at your own pace with our premium video modules and worksheets.",
       icon: BookOpen,
@@ -108,6 +97,7 @@ const Academy = ({ initialCategory = "All" }) => {
     {
       title: "Interactive Workshops",
       category: "Workshop",
+      path: "/workshops",
       description:
         "Join our intensive weekend workshops focused on specialized topics like trauma release, emotional regulation, and mindfulness practices.",
       icon: Presentation,
@@ -118,6 +108,7 @@ const Academy = ({ initialCategory = "All" }) => {
     {
       title: "Expert Webinars",
       category: "Webinar",
+      path: "/webinars",
       description:
         "Monthly digital seminars hosted by leading therapists and wellness coaches discussing modern mental health challenges and actionable solutions.",
       icon: Video,
@@ -128,6 +119,7 @@ const Academy = ({ initialCategory = "All" }) => {
     {
       title: "Psychology Career Guidance",
       category: "Career Guidance",
+      path: "/mentorship",
       description:
         "Tailored consulting for students and graduates aiming to build a successful, ethical, and impactful career in the field of psychology and therapy.",
       icon: Briefcase,
@@ -144,70 +136,14 @@ const Academy = ({ initialCategory = "All" }) => {
 
   const openRegistrationModal = (program) => {
     setBookingProgram(program);
-    setRegError("");
-    setRegSuccess(null);
-    setRegLoading(false);
   };
 
-  const handleRegisterSubmit = async (e) => {
-    e.preventDefault();
-    if (!regForm.userName.trim() || !regForm.userEmail.trim() || !regForm.userPhone.trim()) {
-      setRegError("Please fill in your name, email, and WhatsApp/phone number.");
-      return;
-    }
-
-    setRegLoading(true);
-    setRegError("");
-
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/academy/bookings`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userName: regForm.userName.trim(),
-          userEmail: regForm.userEmail.trim(),
-          userPhone: regForm.userPhone.trim(),
-          role: regForm.role,
-          programId: bookingProgram._id
-        })
-      });
-
-      const data = await res.json();
-      if (res.ok) {
-        setRegSuccess(data);
-        setLivePrograms((prev) =>
-          prev.map((p) =>
-            p._id === bookingProgram._id
-              ? { ...p, bookedSpots: (p.bookedSpots || 0) + 1 }
-              : p
-          )
-        );
-      } else {
-        setRegError(data.msg || "Could not complete registration. Please try again.");
-      }
-    } catch (err) {
-      console.error("Academy registration error:", err);
-      setRegError("Unable to connect to registration service. Please try again.");
-    } finally {
-      setRegLoading(false);
-    }
-  };
-
-  const handleBookingWhatsApp = () => {
-    if (!bookingProgram) return;
-    const priceLabel = bookingProgram.price > 0 ? `₹${bookingProgram.price}` : "Free";
-    const text = encodeURIComponent(
-      `Hi AakaA Academy Team! I just registered for "${bookingProgram.title}" (${bookingProgram.category}).\n\n` +
-        `• Name: ${regForm.userName}\n` +
-        `• Email: ${regForm.userEmail}\n` +
-        `• Phone: ${regForm.userPhone}\n` +
-        `• Background: ${regForm.role}\n` +
-        `• Schedule: ${bookingProgram.date} (${bookingProgram.time})\n` +
-        `• Fee: ${priceLabel}\n` +
-        (regSuccess?._id ? `• Booking Ref: ${regSuccess._id}\n` : "") +
-        `\nPlease confirm my seat and share the joining details. Thank you!`
+  const handleBooked = (programId) => {
+    setLivePrograms((prev) =>
+      prev.map((p) =>
+        p._id === programId ? { ...p, bookedSpots: (p.bookedSpots || 0) + 1 } : p
+      )
     );
-    window.open(`https://wa.me/918075009937?text=${text}`, "_blank");
   };
 
   return (
@@ -526,16 +462,13 @@ const Academy = ({ initialCategory = "All" }) => {
                 </div>
               </div>
               <div className="p-8 pt-0 flex flex-wrap gap-3">
-                <button
-                  onClick={() => {
-                    setActiveCategory(program.category);
-                    window.scrollTo({ top: 260, behavior: "smooth" });
-                  }}
-                  className="inline-flex items-center gap-2 text-sm font-bold text-aakaa-green bg-aakaa-green/5 hover:bg-aakaa-green hover:text-white px-5 py-2.5 rounded-full transition-all duration-300 cursor-pointer"
+                <Link
+                  to={program.path}
+                  className="inline-flex items-center gap-2 text-sm font-bold text-aakaa-green bg-aakaa-green/5 hover:bg-aakaa-green hover:text-white px-5 py-2.5 rounded-full transition-all duration-300"
                 >
-                  <span>View Schedule</span>
+                  <span>Explore Page</span>
                   <ArrowRight size={16} />
-                </button>
+                </Link>
                 <button
                   onClick={() => handleOpenModal(program.title)}
                   className="inline-flex items-center gap-2 text-sm font-bold text-aakaa-gold hover:text-aakaa-green px-3 py-2.5 transition-colors cursor-pointer"
@@ -573,165 +506,11 @@ const Academy = ({ initialCategory = "All" }) => {
         </motion.div>
       </div>
 
-      {/* Live Program Registration Modal */}
-      <AnimatePresence>
-        {bookingProgram && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setBookingProgram(null)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-lg bg-[#FAF8F5] rounded-[2.5rem] shadow-2xl border border-white overflow-hidden z-10 my-8"
-            >
-              <div className="bg-aakaa-green text-white p-7 relative">
-                <button
-                  onClick={() => setBookingProgram(null)}
-                  className="absolute top-6 right-6 p-2 bg-white/10 hover:bg-white/20 rounded-full transition cursor-pointer"
-                >
-                  <X size={18} />
-                </button>
-                <span className="text-[10px] font-black uppercase tracking-[0.25em] text-aakaa-gold block mb-1">
-                  {bookingProgram.category} Registration
-                </span>
-                <h3 className="text-2xl font-bold font-josefin pr-8">{bookingProgram.title}</h3>
-                <p className="text-xs text-white/75 mt-1">
-                  {bookingProgram.date} {bookingProgram.time ? `• ${bookingProgram.time}` : ""} •{" "}
-                  {bookingProgram.price > 0 ? `₹${bookingProgram.price}` : "Free"}
-                </p>
-              </div>
-
-              <div className="p-7">
-                {regSuccess ? (
-                  <div className="text-center space-y-5 py-2">
-                    <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-                      <CheckCircle size={32} />
-                    </div>
-                    <div>
-                      <h4 className="text-xl font-bold text-aakaa-green font-josefin">
-                        Seat Reserved!
-                      </h4>
-                      <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
-                        We've saved your registration for <strong>{bookingProgram.title}</strong>. Tap below to message our Academy team on WhatsApp for joining instructions
-                        {bookingProgram.price > 0 ? " & fee confirmation." : "."}
-                      </p>
-                    </div>
-                    <button
-                      onClick={handleBookingWhatsApp}
-                      className="w-full py-4 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-2xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition cursor-pointer"
-                    >
-                      <MessageCircle size={17} />
-                      <span>Confirm on WhatsApp</span>
-                    </button>
-                    <button
-                      onClick={() => setBookingProgram(null)}
-                      className="text-xs font-bold text-gray-500 hover:text-gray-800 cursor-pointer"
-                    >
-                      Close
-                    </button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleRegisterSubmit} className="space-y-4">
-                    {regError && (
-                      <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold rounded-xl">
-                        {regError}
-                      </div>
-                    )}
-
-                    <div>
-                      <label className="block text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1.5">
-                        Full Name <span className="text-rose-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <User className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                        <input
-                          type="text"
-                          required
-                          value={regForm.userName}
-                          onChange={(e) => setRegForm({ ...regForm, userName: e.target.value })}
-                          placeholder="Your full name"
-                          className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm font-medium outline-none focus:border-aakaa-green"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1.5">
-                        Email Address <span className="text-rose-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                        <input
-                          type="email"
-                          required
-                          value={regForm.userEmail}
-                          onChange={(e) => setRegForm({ ...regForm, userEmail: e.target.value })}
-                          placeholder="you@example.com"
-                          className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm font-medium outline-none focus:border-aakaa-green"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1.5">
-                        WhatsApp / Phone <span className="text-rose-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                        <input
-                          type="tel"
-                          required
-                          value={regForm.userPhone}
-                          onChange={(e) => setRegForm({ ...regForm, userPhone: e.target.value })}
-                          placeholder="+91 98765 43210"
-                          className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm font-medium outline-none focus:border-aakaa-green"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1.5">
-                        Current Background
-                      </label>
-                      <div className="relative">
-                        <Award className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                        <select
-                          value={regForm.role}
-                          onChange={(e) => setRegForm({ ...regForm, role: e.target.value })}
-                          className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm font-medium outline-none focus:border-aakaa-green"
-                        >
-                          <option value="Psychology / Therapy Student">Psychology / Therapy Student</option>
-                          <option value="Practicing Therapist / Counselor">Practicing Therapist / Counselor</option>
-                          <option value="Working Professional / Wellness Seeker">Working Professional / Wellness Seeker</option>
-                          <option value="Educator / Caregiver">Educator / Caregiver</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={regLoading}
-                      className="w-full py-4 bg-aakaa-green hover:bg-aakaa-green/90 text-white rounded-2xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-aakaa-green/20 transition cursor-pointer disabled:opacity-50"
-                    >
-                      {regLoading
-                        ? "Reserving Seat..."
-                        : bookingProgram.price > 0
-                        ? `Confirm Seat (₹${bookingProgram.price})`
-                        : "Complete Free Registration"}
-                    </button>
-                  </form>
-                )}
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      <AcademyRegistrationModal
+        program={bookingProgram}
+        onClose={() => setBookingProgram(null)}
+        onBooked={handleBooked}
+      />
 
       {/* Academy Interest / Priority Waitlist Modal */}
       <AcademyInterestModal

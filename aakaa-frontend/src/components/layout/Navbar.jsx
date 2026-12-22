@@ -27,6 +27,10 @@ const Navbar = () => {
         { name: "Professional Therapy", href: "/professional-care" },
         { name: "Yoga & Somatics", href: "/yoga" },
         { name: "Aakaa Academy", href: "/academy" },
+        { name: "Expert Webinars", href: "/webinars" },
+        { name: "Interactive Workshops", href: "/workshops" },
+        { name: "Courses", href: "/courses" },
+        { name: "Mentorship & Career", href: "/mentorship" },
       ]
     },
     { name: "Blogs", href: "/blogs" },
